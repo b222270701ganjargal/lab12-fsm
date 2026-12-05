@@ -1,3 +1,29 @@
+﻿# Lab 12 - Model-Based Testing
+
+- Оюутан: Г.Ганжаргал
+- Оюутны код: B222270701
+- Хичээл: F.CSA313
+
+## Java болон Maven хувилбар
+
+### java -version
+
+~~~text
+openjdk version "17.0.8.1" 2023-08-24
+OpenJDK Runtime Environment Temurin-17.0.8.1+1
+OpenJDK 64-Bit Server VM Temurin-17.0.8.1+1
+~~~
+### mvn -version
+
+~~~text
+Apache Maven 3.10.0 (c43a36b8d67be7e0805a411bc0898af1a51f5472)
+Maven home: C:\tools\apache-maven-3.10.0-bin\apache-maven-3.10.0
+Java version: 17.0.8.1, vendor: Eclipse Adoptium, runtime: C:\Users\gnjaa\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.8.101-hotspot
+Default locale: en_US, platform encoding: Cp1252, time zone: Asia/Ulaanbaatar
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
+~~~
+
 
 # Gumball Machine — FSM Diagram
 
@@ -54,3 +80,85 @@ GumballMachine-ийн 13 шилжилтийг JUnit 5 ашиглан шалга�
 - Нотолгоо: `results/mvn-test-B.txt`
 
 Бүх 13 шилжилтийн тест амжилттай ажилласан.
+
+
+## Хэсэг C — Mini Model Checker
+
+ExplorerTest.java ашиглан 0–5 гүнтэй үйлдлийн дарааллуудыг шалгав.
+
+### Invariants
+
+- I1: gumballs >= 0
+- I2: SOLD_OUT төлөвт байх нь gumballs == 0 байхтай эквивалент.
+- I3: hasCoin() == true байх нь READY төлөвт байхтай эквивалент.
+
+### Засварын өмнөх үр дүн
+
+- TOTAL SEQUENCES: 4095
+- VIOLATIONS: 196
+- SHORTEST COUNTEREXAMPLE: insertCoin -> turnCrank
+- Initial gumballs: 1
+- Broken invariant: I3
+- State: SOLD_OUT
+- hasCoin: true
+- gumballs: 0
+
+Нотолгоо: `results/checker-bug.txt`
+
+## Хэсэг D — Regression test and bug fix
+
+### D1 — RED
+
+Илэрсэн хамгийн богино counterexample-ийг regression тест болгон нэмсэн.
+
+Үйлдлийн дараалал: insertCoin -> turnCrank
+
+Сүүлийн бохь гарсны дараа SOLD_OUT төлөвт шилжих үед
+hasCoin утга true хэвээр үлдэж, I3 invariant зөрчигдсөн.
+
+Нотолгоо: `results/mvn-test-regression-red.txt`
+
+### D2 — GREEN
+
+GumballMachine.java файлын turnCrank() методод
+SOLD_OUT төлөвт шилжихийн өмнө hasCoin утгыг false болгосон.
+
+```diff
+ } else {
++    hasCoin = false;
+     state = State.SOLD_OUT;
+ }
+```
+
+### Засварын дараах үр дүн
+
+| Үзүүлэлт | Өмнө | Дараа |
+|---|---:|---:|
+| Total sequences | 4095 | 4095 |
+| Violations | 196 | 0 |
+| Shortest counterexample | insertCoin -> turnCrank | null |
+
+Нотолгоо:
+
+- `results/mvn-test-regression-green.txt`
+- `results/checker-clean.txt`
+- `results/mvn-test-final.txt`
+
+## Эцсийн туршилтын үр дүн
+
+- Tests run: 15
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Maven: BUILD SUCCESS
+
+## Дүгнэлт
+
+FSM загварын 13 шилжилтийг JUnit тестээр шалгасан.
+Mini Model Checker ашиглан 4095 үйлдлийн дарааллыг шалгаж,
+I3 invariant-ийн 196 зөрчлийг илрүүлсэн.
+
+Regression тест нэмж, алдааг нэг мөр кодоор засварласан.
+Засварын дараа бүх 15 тест амжилттай ажиллаж,
+гүн 5-д зөрчилгүй болсон.
+
