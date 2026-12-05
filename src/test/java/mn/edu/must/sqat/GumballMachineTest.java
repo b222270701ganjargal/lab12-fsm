@@ -142,4 +142,17 @@ class GumballMachineTest {
         assertEquals(3, m.getGumballs());
         assertFalse(m.hasCoin());
     }
+        // D1: Model Checker-ийн илрүүлсэн алдааны регресс тест
+    @Test
+    void regression_lastGumballMustClearCoin() {
+        GumballMachine m = new GumballMachine(1);
+
+        assertTrue(m.insertCoin());
+        assertTrue(m.turnCrank());
+
+        assertEquals(GumballMachine.State.SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
+        assertFalse(m.hasCoin(),
+                "Бохь дууссаны дараа hasCoin false байх ёстой");
+    }
 }
