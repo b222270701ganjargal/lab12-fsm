@@ -38,8 +38,8 @@ stateDiagram-v2
 
     READY --> READY : insertCoin / false
     READY --> IDLE : ejectCoin / true
-    READY --> IDLE : turnCrank [stock remains] / true
-    READY --> SOLD_OUT : turnCrank [stock becomes 0] / true
+    READY --> IDLE : turnCrank [gumballs > 1] / true
+    READY --> SOLD_OUT : turnCrank [gumballs == 1] / true
 
     SOLD_OUT --> SOLD_OUT : insertCoin / false
     SOLD_OUT --> SOLD_OUT : ejectCoin / false
@@ -54,21 +54,23 @@ stateDiagram-v2
 
 GumballMachine-ийн 13 шилжилтийг JUnit 5 ашиглан шалгав.
 
-| ID | Эх төлөв | Үйлдэл | Дараагийн төлөв | Буцах утга | Тестийн нэр |
-|---|---|---|---|---|---|
-| T01 | IDLE | insertCoin | READY | true | idle_insertCoin |
-| T02 | IDLE | ejectCoin | IDLE | false | idle_ejectCoin |
-| T03 | IDLE | turnCrank | IDLE | false | idle_turnCrank |
-| T04 | READY | insertCoin | READY | false | ready_insertCoin |
-| T05 | READY | ejectCoin | IDLE | true | ready_ejectCoin |
-| T06 | READY | turnCrank (нөөц үлдэнэ) | IDLE | true | ready_turnCrank_stockRemains |
-| T07 | READY | turnCrank (сүүлийн бохь) | SOLD_OUT | true | ready_turnCrank_lastGumball |
-| T08 | SOLD_OUT | insertCoin | SOLD_OUT | false | soldOut_insertCoin |
-| T09 | SOLD_OUT | ejectCoin | SOLD_OUT | false | soldOut_ejectCoin |
-| T10 | SOLD_OUT | turnCrank | SOLD_OUT | false | soldOut_turnCrank |
-| T11 | IDLE | refill(n > 0) | IDLE | true | idle_refill |
-| T12 | READY | refill(n > 0) | READY | true | ready_refill |
-| T13 | SOLD_OUT | refill(n > 0) | IDLE | true | soldOut_refill |
+| ID | Эх төлөв | Үйлдэл | Guard | Дараагийн төлөв | Буцах утга | Тестийн нэр |
+|---|---|---|---|---|---|---|
+| S01 | Initial | Constructor | n > 0 | IDLE | - | idle_insertCoin (бэлтгэл) |
+| S02 | Initial | Constructor | n == 0 | SOLD_OUT | - | soldOut_insertCoin (бэлтгэл) |
+| T01 | IDLE | insertCoin | - | READY | true | idle_insertCoin |
+| T02 | IDLE | ejectCoin | - | IDLE | false | idle_ejectCoin |
+| T03 | IDLE | turnCrank | - | IDLE | false | idle_turnCrank |
+| T04 | READY | insertCoin | - | READY | false | ready_insertCoin |
+| T05 | READY | ejectCoin | - | IDLE | true | ready_ejectCoin |
+| T06 | READY | turnCrank | gumballs > 1 | IDLE | true | ready_turnCrank_stockRemains |
+| T07 | READY | turnCrank | gumballs == 1 | SOLD_OUT | true | ready_turnCrank_lastGumball |
+| T08 | SOLD_OUT | insertCoin | - | SOLD_OUT | false | soldOut_insertCoin |
+| T09 | SOLD_OUT | ejectCoin | - | SOLD_OUT | false | soldOut_ejectCoin |
+| T10 | SOLD_OUT | turnCrank | - | SOLD_OUT | false | soldOut_turnCrank |
+| T11 | IDLE | refill(n) | n > 0 | IDLE | true | idle_refill |
+| T12 | READY | refill(n) | n > 0 | READY | true | ready_refill |
+| T13 | SOLD_OUT | refill(n) | n > 0 | IDLE | true | soldOut_refill |
 
 ### Туршилтын үр дүн
 
@@ -80,6 +82,8 @@ GumballMachine-ийн 13 шилжилтийг JUnit 5 ашиглан шалга�
 - Нотолгоо: `results/mvn-test-B.txt`
 
 Бүх 13 шилжилтийн тест амжилттай ажилласан.
+
+Эдгээр тест нь сонгосон шилжилтүүдийн төлөв болон буцах утга зөв байгааг батлав. Гэхдээ бүх боломжит үйлдлийн дараалал болон инвариантуудыг бүрэн шалгаагүй. Иймээс 13 тест амжилттай болсон нь систем бүхэлдээ алдаагүй гэсэн баталгаа биш юм.
 
 
 ## Хэсэг C — Mini Model Checker
@@ -104,6 +108,10 @@ ExplorerTest.java ашиглан 0–5 гүнтэй үйлдлийн дараа�
 - gumballs: 0
 
 Нотолгоо: `results/checker-bug.txt`
+
+### Хэсэг B яагаад алдааг илрүүлээгүй вэ?
+
+Хэсэг B-ийн тестүүд шилжилтийн төлөв болон буцах утгыг шалгасан боловч SOLD_OUT төлөвт шилжсэний дараах hasCoin утгын зөрчлийг илрүүлээгүй. Model Checker нь бүх сонгосон дарааллын төгсгөлд I1-I3 инвариантуудыг шалгаснаар уг алдааг илрүүлсэн.
 
 ## Хэсэг D — Regression test and bug fix
 
@@ -152,13 +160,17 @@ SOLD_OUT төлөвт шилжихийн өмнө hasCoin утгыг false бо�
 - Skipped: 0
 - Maven: BUILD SUCCESS
 
+## Bounded Model Checker-ийн хязгаарлалт
+
+Гүн 5 хүртэл зөрчилгүй байгаа нь систем бүх боломжит нөхцөлд алдаагүй гэсэн баталгаа биш. Учир нь 5-аас урт дараалал, өөр эхний нөөц болон шалгаагүй параметрүүдэд алдаа гарч болно. Үр дүн нь зөвхөн сонгосон хайлтын хүрээ болон I1-I3 инвариантуудад хамаарна.
+
 ## Дүгнэлт
 
-FSM загварын 13 шилжилтийг JUnit тестээр шалгасан.
-Mini Model Checker ашиглан 4095 үйлдлийн дарааллыг шалгаж,
-I3 invariant-ийн 196 зөрчлийг илрүүлсэн.
-
-Regression тест нэмж, алдааг нэг мөр кодоор засварласан.
-Засварын дараа бүх 15 тест амжилттай ажиллаж,
-гүн 5-д зөрчилгүй болсон.
-
+FSM загвараас 13 шилжилтийн тест гаргаж, төлөв хоорондын шилжилтийн зөв ажиллагааг шалгасан.
+Загварт суурилсан тест нь шаардлагыг системтэйгээр тест болгон хувиргах боломж олгосон.
+Гэхдээ бүх шилжилтийн тест амжилттай байсан ч I3 инвариантын алдаа үлдсэн.
+Mini Model Checker ашиглан 4095 дарааллыг шалгаж, 196 зөрчил илрүүлсэн.
+Хамгийн богино сөрөг жишээнд үндэслэн регресс тест нэмж, алдааг нэг мөрөөр засварласан.
+Засварын дараа 15 тест амжилттай болж, шалгасан хүрээнд зөрчил 0 болсон.
+Инвариант шалгалт нь шилжилтийн тестээр илрээгүй алдааг олох боломж олгосон боловч хязгаарлагдмал гүн нь бүрэн баталгаа болохгүй.
+TLA+ болон TLC зэрэг хэрэгсэл нь энэ лабораторийн инвариант шалгах хэсгийг илүү том, нарийн төлөвийн системд хэрэгжүүлэх боломж олгодог.
