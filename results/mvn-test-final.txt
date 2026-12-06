@@ -4,7 +4,7 @@
 [INFO] Building lab12-fsm 1.0
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
-[INFO] Loaded 24762 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] Loaded 24772 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
 [INFO] 
 [INFO] --- clean:3.5.0:clean (default-clean) @ lab12-fsm ---
@@ -34,9 +34,9 @@
 TOTAL SEQUENCES: 4095
 VIOLATIONS: 0
 SHORTEST COUNTEREXAMPLE: null
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in mn.edu.must.sqat.ExplorerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.106 s -- in mn.edu.must.sqat.ExplorerTest
 [INFO] Running mn.edu.must.sqat.GumballMachineTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in mn.edu.must.sqat.GumballMachineTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in mn.edu.must.sqat.GumballMachineTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -45,6 +45,6 @@ SHORTEST COUNTEREXAMPLE: null
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  5.899 s
-[INFO] Finished at: 2026-12-05T21:52:17+08:00
+[INFO] Total time:  7.582 s
+[INFO] Finished at: 2026-12-06T15:49:57+08:00
 [INFO] ------------------------------------------------------------------------

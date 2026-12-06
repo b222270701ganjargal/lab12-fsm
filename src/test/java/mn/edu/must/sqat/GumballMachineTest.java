@@ -13,6 +13,7 @@ class GumballMachineTest {
         assertTrue(m.insertCoin());
         assertEquals(GumballMachine.State.READY, m.getState());
         assertTrue(m.hasCoin());
+        assertEquals(2, m.getGumballs());
     }
 
     // T02: IDLE + ejectCoin -> IDLE
@@ -23,6 +24,7 @@ class GumballMachineTest {
         assertFalse(m.ejectCoin());
         assertEquals(GumballMachine.State.IDLE, m.getState());
         assertFalse(m.hasCoin());
+        assertEquals(2, m.getGumballs());
     }
 
     // T03: IDLE + turnCrank -> IDLE
@@ -44,6 +46,7 @@ class GumballMachineTest {
         assertFalse(m.insertCoin());
         assertEquals(GumballMachine.State.READY, m.getState());
         assertTrue(m.hasCoin());
+        assertEquals(2, m.getGumballs());
     }
 
     // T05: READY + ejectCoin -> IDLE
@@ -55,6 +58,7 @@ class GumballMachineTest {
         assertTrue(m.ejectCoin());
         assertEquals(GumballMachine.State.IDLE, m.getState());
         assertFalse(m.hasCoin());
+        assertEquals(2, m.getGumballs());
     }
 
     // T06: READY + turnCrank, stock remains -> IDLE
@@ -89,6 +93,7 @@ class GumballMachineTest {
 
         assertFalse(m.insertCoin());
         assertEquals(GumballMachine.State.SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
     }
 
     // T09: SOLD_OUT + ejectCoin -> SOLD_OUT
@@ -98,6 +103,7 @@ class GumballMachineTest {
 
         assertFalse(m.ejectCoin());
         assertEquals(GumballMachine.State.SOLD_OUT, m.getState());
+        assertEquals(0, m.getGumballs());
     }
 
     // T10: SOLD_OUT + turnCrank -> SOLD_OUT
@@ -156,3 +162,4 @@ class GumballMachineTest {
                 "Бохь дууссаны дараа hasCoin false байх ёстой");
     }
 }
+
